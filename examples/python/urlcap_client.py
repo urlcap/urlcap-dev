@@ -28,8 +28,8 @@ class Urlcap:
         self.http.headers["Authorization"] = f"Bearer {key}"
         self.timeout = timeout
 
-    def _call(self, method, path, body=None):
-        r = self.http.request(method, API + path, json=body, timeout=self.timeout)
+    def _call(self, method, path, body=None, params=None):
+        r = self.http.request(method, API + path, json=body, params=params, timeout=self.timeout)
         if r.status_code >= 400:
             try:
                 err = r.json()["error"]
@@ -64,3 +64,21 @@ class Urlcap:
                 raise UrlcapError(200, err.get("type", "task_failed"), err.get("message", "extract failed"))
             time.sleep(poll_every)
         raise TimeoutError(f"extract task {task['taskId']} still running after {max_wait}s")
+
+    # Request inboxes: a temporary public URL that records every request sent to it.
+    # Creating one uses a request; reading, listing and deleting are free.
+
+    def create_inbox(self, name=None, ttl_hours=None, response=None):
+        """Create an inbox. Returns {id, url, expiresAt, ...}; send your webhooks to `url`."""
+        body = {k: v for k, v in {"name": name, "ttlHours": ttl_hours, "response": response}.items() if v is not None}
+        return self._call("POST", "/inboxes", body).json()["inbox"]
+
+    def inbox_requests(self, inbox_id, after="0", wait=0, limit=20):
+        """Requests the inbox received after `after`, oldest first. `wait` (up to 60 s) holds the call open
+        until one arrives. Returns {inbox, requests, next, more}; pass `next` as `after` on the next read."""
+        params = {"after": after, "wait": wait, "limit": limit}
+        return self._call("GET", f"/inboxes/{inbox_id}/requests", params=params).json()
+
+    def delete_inbox(self, inbox_id):
+        """Delete an inbox and everything it recorded."""
+        self._call("DELETE", f"/inboxes/{inbox_id}")

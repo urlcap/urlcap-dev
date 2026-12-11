@@ -73,14 +73,21 @@ to the URL's own origin and are never echoed back. Store real passwords as
 
 | | |
 |---|---|
-| [`examples/curl/`](examples/curl) | One script per call: `capture.sh`, `extract.sh`, `screenshot.sh`, `inspect.sh`, `basic-auth.sh` |
-| [`examples/python/`](examples/python) | `urlcap_client.py`, a ~70-line client to copy into your project, and `quickstart.py`, which runs every call once |
+| [`examples/curl/`](examples/curl) | One script per call: `capture.sh`, `extract.sh`, `screenshot.sh`, `inspect.sh`, `basic-auth.sh`, `inbox.sh` |
+| [`examples/python/`](examples/python) | `urlcap_client.py`, a ~90-line client to copy into your project; `quickstart.py`, which runs every call once; `inbox.py`, a webhook test |
+| [`examples/node/`](examples/node) | The same for Node 18+, no dependencies: `urlcap.mjs`, `quickstart.mjs`, `inbox.mjs` |
 
 ```sh
-cd examples/python
-pip install requests
-URLCAP_KEY=api_... python quickstart.py
+cd examples/python && pip install requests && URLCAP_KEY=api_... python quickstart.py
+cd examples/node   && URLCAP_KEY=api_... node quickstart.mjs
 ```
+
+### Testing webhooks with an inbox
+
+`POST /inboxes` gives you a temporary public URL that records every request sent to it: method, path, query, headers,
+body, and the sender's IP, country and network. Point a webhook at it, then read what arrived; `wait` holds the read
+open until the next request comes in. Creating an inbox uses one request; reading and deleting are free. See
+`inbox.sh`, `inbox.py` or `inbox.mjs`.
 
 Errors come back as JSON with a machine-readable type and an HTTP status that matches it:
 

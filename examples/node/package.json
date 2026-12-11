@@ -1,0 +1,6 @@
+{
+  "name": "urlcap-examples",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
