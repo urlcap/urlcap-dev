@@ -1,0 +1,9 @@
+{
+  "name": "urlcap",
+  "version": "1.0.0",
+  "mcpServers": {
+    "urlcap": {
+      "httpUrl": "https://urlcap.com/mcp"
+    }
+  }
+}
